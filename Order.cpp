@@ -23,15 +23,9 @@ static string trim_order_str(const string& s) {
 }
 
 static bool is_valid_order_status(const string& status) {
-  return status == "Pending" ||
-         status == "Reserved" ||
-         status == "Assigned" ||
-         status == "Partially Fulfilled" ||
-         status == "Completed" ||
-         status == "Cancelled";
+  return status == "Pending" || status == "Reserved" || status == "Assigned" || status == "Partially Fulfilled" ||status == "Completed" || status == "Cancelled";
 }
 
-// ---------------- pending_order_queue ----------------
 
 pending_order_queue::pending_order_queue() {
   front = nullptr;
@@ -94,42 +88,40 @@ bool pending_order_queue::remove_by_id(const string& order_id) {
   }
 
   pending_queue_node* prev = nullptr;
-  pending_queue_node* curr = front;
+  pending_queue_node* current = front;
 
-  while (curr != nullptr) {
-    if (curr->order != nullptr && curr->order->order_id == order_id) {
+  while (current != nullptr) {
+    if (current->order != nullptr && current->order->order_id == order_id) {
       if (prev == nullptr) {
-        front = curr->next;
+        front = current->next;
       } else {
-        prev->next = curr->next;
+        prev->next = current->next;
       }
-      if (curr == rear) {
+      if (current == rear) {
         rear = prev;
       }
-      delete curr;
+      delete current;
       count--;
       return true;
     }
-    prev = curr;
-    curr = curr->next;
+    prev = current;
+    current = current->next;
   }
   return false;
 }
 
 void pending_order_queue::display() const {
   if (is_empty()) {
-    cout << "Pending order queue is empty.\n";
+    cout << "no pending orders in queue" << endl;
     return;
   }
 
-  cout << "Pending Queue (Front -> Rear, size " << count << "): ";
-  pending_queue_node* curr = front;
-  while (curr != nullptr) {
-    cout << "[" << curr->order->order_id << " | Cust: " << curr->order->customer_id << "]";
+  cout << "pending orders (" << count << "): ";
+  for (pending_queue_node* curr = front; curr != nullptr; curr = curr->next) {
+    cout << curr->order->order_id;
     if (curr->next != nullptr) {
       cout << " -> ";
     }
-    curr = curr->next;
   }
   cout << endl;
 }
@@ -140,7 +132,6 @@ void pending_order_queue::clear() {
   }
 }
 
-// ---------------- order_manager ----------------
 
 order_manager::order_manager() {}
 
@@ -172,15 +163,15 @@ bool order_manager::add_order(const string& order_id, const string& customer_id,
   string st = trim_order_str(status);
 
   if (oid.empty() || cid.empty()) {
-    cout << "Error: Order ID and Customer ID cannot be empty.\n";
+    cout << "cannot be empty"<<endl;
     return false;
   }
   if (search_order(oid) != nullptr) {
-    cout << "Error: Duplicate Order ID '" << oid << "' rejected.\n";
+    cout << "duplicate order id '" <<endl;
     return false;
   }
   if (!is_valid_order_status(st)) {
-    cout << "Error: Invalid order status '" << st << "' for order " << oid << ".\n";
+    cout << "invalid order status, " << st <<endl;
     return false;
   }
 
@@ -193,26 +184,24 @@ bool order_manager::add_order(const string& order_id, const string& customer_id,
   return true;
 }
 
-bool order_manager::add_item(const string& order_id, const string& product_id,
-                             int quantity, inventory& inv) {
+bool order_manager::add_item(const string& order_id, const string& product_id, int quantity, inventory& inv) {
   customer_order* ord = search_order(order_id);
   if (ord == nullptr) {
-    cout << "Error: Order '" << order_id << "' not found.\n";
+    cout << "order not found"<<endl;
     return false;
   }
   if (ord->status != "Pending") {
-    cout << "Error: Items can only be added to Pending orders. Order '"
-         << order_id << "' is '" << ord->status << "'.\n";
+    cout << "items can only be added to pending orders"<<endl;
     return false;
   }
   if (quantity <= 0) {
-    cout << "Error: Quantity must be positive for product '" << product_id << "'.\n";
+    cout << "quantity must be positive" << endl;
     return false;
   }
 
   string pid = trim_order_str(product_id);
   if (pid.empty() || inv.search_product(pid) == nullptr) {
-    cout << "Error: Product '" << pid << "' does not exist in inventory.\n";
+    cout << "product does not exist"<<endl;
     return false;
   }
 
@@ -261,12 +250,11 @@ bool order_manager::enqueue_pending(customer_order* ord) {
 bool order_manager::enqueue_pending_by_id(const string& order_id) {
   customer_order* ord = search_order(order_id);
   if (ord == nullptr) {
-    cout << "Error: Order '" << order_id << "' not found.\n";
+    cout << " order not found"<<endl;
     return false;
   }
   if (ord->status != "Pending") {
-    cout << "Error: Only Pending orders can be enqueued. Order '"
-         << order_id << "' status is '" << ord->status << "'.\n";
+    cout << "only pending orders can be enqueued"<<endl<<"order "<< order_id << " status is '" << ord->status <<endl;
     return false;
   }
   return enqueue_pending(ord);
@@ -292,22 +280,22 @@ bool order_manager::cancel_order(const string& order_id, inventory* inv,
                                  fleet_manager* fm) {
   customer_order* ord = search_order(order_id);
   if (ord == nullptr) {
-    cout << "Error: Order '" << order_id << "' not found.\n";
+    cout << "error, order '" << order_id << "' not found"<<endl;
     return false;
   }
 
   if (ord->status == "Partially Fulfilled" || ord->status == "Completed") {
-    cout << "Cannot cancel order '" << order_id << "': status is '" << ord->status << "'.\n";
+    cout << "cannot cancel order,  status is " << ord->status <<endl;
     return false;
   }
 
   if (ord->status == "Cancelled") {
-    cout << "Order '" << order_id << "' is already cancelled.\n";
+    cout << "order is already cancelled"<<endl;
     return false;
   }
 
   if (ord->status == "Assigned" && ord->trip_started) {
-    cout << "Cannot cancel order '" << order_id << "': robot trip has already started.\n";
+    cout << "order cannot be cancelled, robot trip has already started"<<endl;
     return false;
   }
 
@@ -432,7 +420,7 @@ void order_manager::display_pending_orders() const {
     curr = curr->next;
   }
   if (!any) {
-    cout << "No pending orders.\n";
+    cout << "no pending orders"<<endl;
   }
 }
 
@@ -442,20 +430,18 @@ void order_manager::display_completed_orders() const {
   while (curr != nullptr) {
     if (curr->data->status == "Completed") {
       any = true;
-      cout << "Order " << curr->data->order_id
-           << " | Customer: " << curr->data->customer_id
-           << " | Status: " << curr->data->status << endl;
+      cout << "Order " << curr->data->order_id << " | Customer: " << curr->data->customer_id << " | Status: " << curr->data->status << endl;
     }
     curr = curr->next;
   }
   if (!any) {
-    cout << "No completed orders.\n";
+    cout << "no completed orders"<<endl;
   }
 }
 
 void order_manager::display_all_orders() const {
   if (orders.is_empty()) {
-    cout << "No customer orders.\n";
+    cout << "no customer orders"<<endl;
     return;
   }
   list_node<customer_order*>* curr = orders.head;
@@ -473,7 +459,7 @@ void order_manager::display_all_orders() const {
 
 bool order_manager::load_orders(warehouse_data& data, inventory& inv) {
   if (!::load_orders(data)) {
-    cout << "Error: could not open orders.txt\n";
+    cout << "error, could not open orders.txt"<<endl;
     return false;
   }
 

@@ -1,9 +1,9 @@
 #pragma once
 #include <string>
-#include "LinkedList.h"
+#include "linkedList.h"
 #include "Queue.h"
-#include "Robot.h"
-#include "warehouse.h"
+#include "robot.h"
+#include "warehouse.h"c
 
 using namespace std;
 
