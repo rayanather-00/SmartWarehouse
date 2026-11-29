@@ -64,6 +64,7 @@ void warehouse::LoadLocations() {
 
   if (!load_pathways(data)) {
     cout << "Error: could not open pathways.txt\n";
+    clear_warehouse_data(data);
     return;
   }
   for (int i = 0; i < data.pathway_count; i++) {
@@ -73,6 +74,7 @@ void warehouse::LoadLocations() {
     string status = trim_str(data.pathways[i].status);
     addPathway(loc1, loc2, dist, status);
   }
+  clear_warehouse_data(data);
 }
 
 void warehouse::displayAll() {
