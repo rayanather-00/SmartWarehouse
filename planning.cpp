@@ -126,11 +126,11 @@ void copy_plan(const picking_plan& src, picking_plan& dst) {
       pk = pk->next;
     }
 
-    list_node<route_leg>* lg = t->data.legs.head;
+    list_node<route>* lg = t->data.legs.head;
     while (lg != nullptr) {
-      route_leg leg_copy;
-      leg_copy.from_loc = lg->data.from_loc;
-      leg_copy.to_loc = lg->data.to_loc;
+      route leg_copy;
+      leg_copy.initial_loc = lg->data.initial_loc;
+      leg_copy.dest_loc = lg->data.dest_loc;
       leg_copy.distance = lg->data.distance;
       leg_copy.battery_cost = lg->data.battery_cost;
       leg_copy.carried_weight = lg->data.carried_weight;
@@ -165,7 +165,7 @@ void picking_plan::clear() {
   list_node<picking_trip>* t = trips.head;
   while (t != nullptr) {
     t->data.picks.clear();
-    list_node<route_leg>* lg = t->data.legs.head;
+    list_node<route>* lg = t->data.legs.head;
     while (lg != nullptr) {
       lg->data.path.clear();
       lg = lg->next;
@@ -188,11 +188,11 @@ bool picking_planner::check_order_stock_availability(const customer_order* ord,
                                                      string& reason_out) const {
   reason_out = "";
   if (ord == nullptr) {
-    reason_out = "order does not exist";
+    reason_out = "couldn't find this order";
     return false;
   }
   if (ord->items.is_empty()) {
-    reason_out = "order has no items";
+    reason_out = "there are no items in this order";
     return false;
   }
 
@@ -203,14 +203,14 @@ bool picking_planner::check_order_stock_availability(const customer_order* ord,
     if (needed > 0) {
       avl_node* prod = inv.search_product(item.product_id);
       if (prod == nullptr) {
-        reason_out = "product " + item.product_id + " not found in inventory";
+        reason_out = "product " + item.product_id + " isn't in inventory";
         return false;
       }
       int avail = inv.get_available_stock(item.product_id);
       if (avail < needed) {
-        reason_out = "insufficient available stock for " + item.product_id +
-                     " (needed " + to_string(needed) +
-                     ", available " + to_string(avail) + ")";
+        reason_out = "not enough stock for " + item.product_id +
+                     " (need " + to_string(needed) +
+                     ", only " + to_string(avail) + " available)";
         return false;
       }
     }
@@ -226,7 +226,7 @@ picking_plan picking_planner::generate_best_plan(customer_order* ord,
                                                  fleet_manager& fm) const {
   picking_plan best_plan;
   if (ord == nullptr) {
-    best_plan.failure_reason = "order is null";
+    best_plan.failure_reason = "order isn't available";
     return best_plan;
   }
   best_plan.order_id = ord->order_id;
@@ -258,7 +258,7 @@ picking_plan picking_planner::generate_best_plan(customer_order* ord,
   linkedList<packing_station_info> packing_stations;
   collect_packing_stations(w, packing_stations);
   if (packing_stations.is_empty()) {
-    best_plan.failure_reason = "no packing stations available in warehouse";
+    best_plan.failure_reason = "no packing stations set up in the warehouse";
     return best_plan;
   }
   packing_stations.clear();
@@ -451,9 +451,9 @@ picking_plan picking_planner::generate_best_plan(customer_order* ord,
                              ? nearest_state->remaining_planned_qty
                              : max_units_by_cap;
 
-        route_leg leg;
-        leg.from_loc = current_loc;
-        leg.to_loc = nearest_state->location_id;
+        route leg;
+        leg.initial_loc = current_loc;
+        leg.dest_loc = nearest_state->location_id;
         leg.distance = nearest_dist;
         leg.battery_cost = nearest_dist * r->get_battery_rate();
         leg.carried_weight = current_trip_weight;
@@ -503,9 +503,9 @@ picking_plan picking_planner::generate_best_plan(customer_order* ord,
         break;
       }
 
-      route_leg drop_leg;
-      drop_leg.from_loc = current_loc;
-      drop_leg.to_loc = station_id;
+      route drop_leg;
+      drop_leg.initial_loc = current_loc;
+      drop_leg.dest_loc = station_id;
       drop_leg.distance = pack_dist;
       drop_leg.battery_cost = pack_dist * r->get_battery_rate();
       drop_leg.carried_weight = current_trip_weight;
@@ -549,17 +549,17 @@ picking_plan picking_planner::generate_best_plan(customer_order* ord,
 
   if (!best_plan.feasible) {
     if (!any_available) {
-      best_plan.failure_reason = "no available robots";
+      best_plan.failure_reason = "no robots are free right now";
     } else if (!any_eligible) {
-      best_plan.failure_reason = "no available robot satisfies type eligibility for order";
+      best_plan.failure_reason = "no free robot is eligible for this order";
     } else if (!any_capacity_ok) {
-      best_plan.failure_reason = "no eligible robot can carry heaviest single unit (" +
+      best_plan.failure_reason = "no eligible robot can lift the heaviest item (" +
                                  to_string(max_unit_weight) + " kg)";
     } else if (any_battery_short) {
-      best_plan.failure_reason = "insufficient battery (including 10% safety buffer)";
+      best_plan.failure_reason = "battery is too low (needs a 10% safety margin)";
       best_plan.suggest_charging = true;
     } else {
-      best_plan.failure_reason = "no reachable route to racks or packing station";
+      best_plan.failure_reason = "couldn't find a valid path to the racks or packing station";
     }
   }
 
@@ -567,54 +567,54 @@ picking_plan picking_planner::generate_best_plan(customer_order* ord,
 }
 
 void picking_planner::display_plan(const picking_plan& plan) const {
-  cout << "\n=== Picking Plan for Order " << plan.order_id << " ===\n";
+  cout << endl << "=== Picking Plan for Order " << plan.order_id << " ===" << endl;
   if (!plan.feasible) {
-    cout << "Status: INFEASIBLE (" << plan.failure_reason << ")\n";
+    cout << "Could not build a plan: " << plan.failure_reason << endl;
     if (plan.suggest_charging) {
-      cout << "Suggestion: Send eligible robot(s) to a charging station first.\n";
+      cout << "Tip: Send an eligible robot to charge and try again." << endl;
     }
     return;
   }
 
-  cout << "Assigned Robot: " << plan.robot_id << "\n";
+  cout << "Assigned Robot: " << plan.robot_id << endl;
   cout << "Total Order Weight: " << plan.total_order_weight << " kg"
-       << " | Trips: " << plan.trip_count << "\n";
-  cout << "Total Distance: " << plan.total_distance << "\n";
+       << " | Trips Needed: " << plan.trip_count << endl;
+  cout << "Total Travel Distance: " << plan.total_distance << endl;
   cout << fixed << setprecision(2)
-       << "Estimated Battery: " << plan.estimated_battery << "%"
-       << " (with 10% buffer: " << plan.required_battery_with_buffer << "%)\n";
+       << "Estimated Battery Use: " << plan.estimated_battery << "%"
+       << " (required with 10% buffer: " << plan.required_battery_with_buffer << "%)" << endl;
 
-  cout << "\nPlanned Rack Allocations:\n";
+  cout << endl << "Rack Allocations:" << endl;
   list_node<planned_rack_allocation>* al = plan.allocations.head;
   while (al != nullptr) {
     cout << "  - Product " << al->data.product_id
          << " | Rack " << al->data.rack_id
          << " (" << al->data.location_id << ")"
-         << " | Qty: " << al->data.quantity << "\n";
+         << " | Qty: " << al->data.quantity << endl;
     al = al->next;
   }
 
   list_node<picking_trip>* tr = plan.trips.head;
   while (tr != nullptr) {
-    cout << "\nTrip #" << tr->data.trip_number
+    cout << endl << "Trip " << tr->data.trip_number
          << " | Carried Weight: " << tr->data.carried_weight << " kg"
          << " | Distance: " << tr->data.trip_distance
-         << " | Battery: " << fixed << setprecision(2) << tr->data.trip_battery << "%\n";
+         << " | Battery: " << fixed << setprecision(2) << tr->data.trip_battery << "%" << endl;
 
-    cout << "  Picks:\n";
+    cout << "  Items to Pick:" << endl;
     list_node<pick_action>* pk = tr->data.picks.head;
     while (pk != nullptr) {
       cout << "    * " << pk->data.product_id << " x " << pk->data.quantity
-           << " from Rack " << pk->data.rack_id << " (" << pk->data.location_id << ")\n";
+           << " from Rack " << pk->data.rack_id << " (" << pk->data.location_id << ")" << endl;
       pk = pk->next;
     }
 
-    cout << "  Route Legs:\n";
-    list_node<route_leg>* lg = tr->data.legs.head;
+    cout << "  Route:" << endl;
+    list_node<route>* lg = tr->data.legs.head;
     while (lg != nullptr) {
-      cout << "    * " << lg->data.from_loc << " -> " << lg->data.to_loc
-           << " (dist " << lg->data.distance
-           << ", bat " << fixed << setprecision(2) << lg->data.battery_cost << "%): ";
+      cout << "    * " << lg->data.initial_loc << " -> " << lg->data.dest_loc
+           << " (dist: " << lg->data.distance
+           << ", battery: " << fixed << setprecision(2) << lg->data.battery_cost << "%): ";
       list_node<string>* p = lg->data.path.head;
       while (p != nullptr) {
         cout << p->data;
@@ -623,7 +623,7 @@ void picking_planner::display_plan(const picking_plan& plan) const {
         }
         p = p->next;
       }
-      cout << "\n";
+      cout << endl;
       lg = lg->next;
     }
     tr = tr->next;
@@ -636,25 +636,25 @@ bool picking_planner::confirm_and_execute_plan(const picking_plan& plan,
                                                warehouse& w,
                                                fleet_manager& fm) const {
   if (!plan.feasible) {
-    cout << "Cannot confirm an infeasible plan.\n";
+    cout << "This plan isn't feasible, so it can't be confirmed." << endl;
     return false;
   }
 
   customer_order* ord = om.search_order(plan.order_id);
   if (ord == nullptr) {
-    cout << "Order not found.\n";
+    cout << "Couldn't find order " << plan.order_id << "." << endl;
     return false;
   }
 
   robot* r = fm.searchRobot(plan.robot_id);
   if (r == nullptr || r->status != "Available") {
-    cout << "Assigned robot is no longer available.\n";
+    cout << "Robot " << plan.robot_id << " isn't available anymore." << endl;
     return false;
   }
 
   string reason;
   if (!check_order_stock_availability(ord, inv, reason)) {
-    cout << "Reservation aborted (" << reason << "). Nothing reserved.\n";
+    cout << "Reservation cancelled (" << reason << "). Nothing was reserved." << endl;
     return false;
   }
 
@@ -668,8 +668,7 @@ bool picking_planner::confirm_and_execute_plan(const picking_plan& plan,
                              r->current_location,
                              w)) {
         inv.release_reservations(ord->order_id);
-        cout << "Failed to reserve stock for " << item_node->data.product_id
-             << ". Released any partial reservations.\n";
+        cout << "cant reserve " << item_node->data.product_id << ", rolled back partial reservations." << endl;
         return false;
       }
     }
@@ -679,6 +678,7 @@ bool picking_planner::confirm_and_execute_plan(const picking_plan& plan,
   om.mark_reserved(ord->order_id);
   if (!fm.assignRobot(r->id, ord->order_id)) {
     inv.release_reservations(ord->order_id);
+    cout << "cant assign robot " << r->id << ", released reservations." << endl;
     return false;
   }
   om.mark_assigned(ord->order_id, r->id);
@@ -716,7 +716,7 @@ customer_order* picking_planner::select_next_reservable_pending_order(
       return candidate;
     }
 
-    cout << "Skipping order " << candidate->order_id << ": " << reason << "\n";
+    cout << "Skipping order " << candidate->order_id << ": " << reason << endl;
     last_failure_reason = reason;
     deferred.enqueue(candidate);
   }
