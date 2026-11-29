@@ -61,11 +61,11 @@ class order_data {
 };
 
 class reservation_data {
-public:
-    string order_id;
-    string product_id;
-    string rack_id;
-    int quantity;
+ public:
+  string order_id;
+  string product_id;
+  string rack_id;
+  int quantity;
 };
 
 
@@ -78,7 +78,7 @@ class warehouse_data {  // home for everything
   charger_data* chargers = nullptr;
   robot_data* robots = nullptr;
   order_data* orders = nullptr;
-  
+
   int location_count = 0;
   int pathway_count = 0;
   int product_count = 0;

@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <string>
+
 #include "linkedList.h"
 
 using namespace std;
@@ -67,10 +68,11 @@ class pending_order_queue {
 
   bool is_empty() const;
   int get_size() const;
+  void push_front(customer_order* ord);
   void enqueue(customer_order* ord);
   customer_order* dequeue();
   customer_order* peek() const;
-  bool remove_by_id(const string& order_id);  
+  bool remove_by_id(const string& order_id);
   void display() const;
   void clear();
 };

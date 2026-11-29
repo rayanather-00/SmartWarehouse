@@ -63,6 +63,7 @@ void fleet_manager::loadRobots(const warehouse& w) {
 
     registerRobot(id, type, location, battery, capacity, status, task, w);
   }
+  clear_warehouse_data(data);
 }
 
 bool fleet_manager::registerRobot(string id, string type, string location, double battery, int max_capacity, string status, string task, const warehouse& w) {

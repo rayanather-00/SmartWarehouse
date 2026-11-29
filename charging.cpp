@@ -1,6 +1,8 @@
 #include "charging.h"
+
 #include <iomanip>
 #include <iostream>
+
 #include "file_handler.h"
 #include "linkedList.h"
 using namespace std;
@@ -33,6 +35,7 @@ void charging_manager::loadChargers(const warehouse& w) {
     int slots = data.chargers[i].total_slots;
     addStation(id, loc, slots, w);
   }
+  clear_warehouse_data(data);
 }
 
 bool charging_manager::addStation(string id, string location_id, int total_slots, const warehouse& w) {

@@ -1,100 +1,79 @@
 
 #include <iostream>
-#include "warehouse.cpp"
-#include "Inventory.cpp"
-#include "file_handler.cpp"
+
+#include "Inventory.h"
+#include "Order.h"
+#include "charging.h"
+#include "file_handler.h"
+#include "robot.h"
+#include "warehouse.h"
+
 using namespace std;
 
 int main() {
-    warehouse w;
-    inventory inv;
-    warehouse_data data;
+  warehouse w;
+  inventory inv;
+  order_manager om;
+  fleet_manager fleet;
+  charging_manager chargers;
 
-    cout << "========== LOADING DATA ==========\n";
+  cout << "=== 1. LOADING ALL DATA ===\n";
+  w.LoadLocations();
 
-    if (w.searchLocation("L01") != nullptr)
-    cout << "L01 found in warehouse.\n";
-else
-    cout << "L01 NOT found in warehouse.\n";
+  warehouse_data data;
+  inv.load_inventory(data, w);
+  om.load_orders(data, inv);
+  clear_warehouse_data(data);
 
-    if (!inv.load_inventory(data, w)) {
-        cout << "Inventory loading failed.\n";
-        clear_warehouse_data(data);
-        return 1;
-    }
+  fleet.loadRobots(w);
+  chargers.loadChargers(w);
 
-    cout << "Inventory loaded successfully.\n";
+  cout << "\n=== 2. MODULE 1: ROUTE TEST ===\n";
+  w.displayRoute("L01", "L08");
 
-    // ADD RACK TEST
-    cout << "\n--- ADD RACK TEST ---\n";
-    if (inv.add_rack("P102", "TEST_RACK", "L01", 0, w))
-        cout << "Rack added successfully.\n";
-    else
-        cout << "Rack addition failed.\n";
+  cout << "\n=== 3. MODULE 2: INVENTORY & ALLOCATION TEST ===\n";
+  inv.display_products();
+  inv.display_reorder_alerts();
 
-    // UPDATE QUANTITY TEST
-    cout << "\n--- UPDATE QUANTITY TEST ---\n";
-    if (inv.update_quantity("P102", "TEST_RACK", 5))
-        cout << "Rack quantity updated to 5.\n";
-    else
-        cout << "Quantity update failed.\n";
+  cout << "\n-- Testing nearest rack allocation for P101 (qty 12 from L01) --\n";
+  if (inv.allocate_nearest_rack("P101", "TEST_O1", 12, "L01", w)) {
+    cout << "Allocated 12 units of P101! Available now: "
+         << inv.get_available_stock("P101") << endl;
+    inv.release_reservations("TEST_O1");
+    cout << "Released TEST_O1! Available restored to: "
+         << inv.get_available_stock("P101") << endl;
+  }
 
-    // REMOVE RACK TEST
-    cout << "\n--- REMOVE RACK TEST ---\n";
-    inv.update_quantity("P102", "TEST_RACK", 0);
+  cout << "\n=== 4. MODULE 3: ORDER QUEUE & CANCEL TEST ===\n";
+  om.display_pending_queue();
+  cout << "Queue size: " << om.get_pending_queue_size() << endl;
 
-    if (inv.remove_rack("P102", "TEST_RACK"))
-        cout << "Rack removed successfully.\n";
-    else
-        cout << "Rack removal failed.\n";
+  cout << "-- Cancelling O102 while Pending --\n";
+  om.cancel_order("O102", &inv, &fleet);
+  om.display_pending_queue();
 
-    // RESERVE STOCK TEST
-    cout << "\n--- RESERVE STOCK TEST ---\n";
-    if (inv.allocate_nearest_rack("P101", "L01", 3, "TEST_ORDER", w))
-        cout << "3 units reserved successfully.\n";
-    else
-        cout << "Stock reservation failed.\n";
+  cout << "\n=== 5. MODULE 4 & 7: CHARGING TEST ===\n";
+  fleet.updateBattery("RB01", 15.0);
+  fleet.updateBattery("RB02", 15.0);
+  fleet.updateBattery("RB03", 15.0);
+  fleet.updateBattery("RB04", 0.5);  // too low to reach any station
 
-    cout << "Available stock: " << inv.get_available_stock("P101") << endl;
+  chargers.displayRobotsNeedingCharging(fleet);
 
-    // RELEASE RESERVATION TEST
-    cout << "\n--- RELEASE RESERVATION TEST ---\n";
-    if (inv.release_reservations("TEST_ORDER"))
-        cout << "Reservations released successfully.\n";
-    else
-        cout << "Reservation release failed.\n";
+  cout << "\n-- Sending RB01, RB02, RB03, RB04 to charge --\n";
+  chargers.sendRobotToCharge("RB01", w, fleet);
+  chargers.sendRobotToCharge("RB02", w, fleet);
+  chargers.sendRobotToCharge("RB03", w, fleet);
+  chargers.sendRobotToCharge("RB04", w, fleet);  // expect Unavailable
 
-    cout << "Available stock: " << inv.get_available_stock("P101") << endl;
+  chargers.displayAllStations();
 
-    // DEDUCT RESERVED STOCK TEST
-    cout << "\n--- DEDUCT RESERVED STOCK TEST ---\n";
+  cout << "\n-- Completing charge for RB01 --\n";
+  chargers.completeCharging("RB01", fleet);
+  chargers.displayAllStations();
 
-    if (inv.allocate_nearest_rack("P101", "L01", 3, "TEST_ORDER", w))
-        cout << "Stock reserved for deduction.\n";
+  cout << "\n-- Final Robot Statuses --\n";
+  fleet.displayAllRobots();
 
-    if (inv.deduct_reserved_stock("P101", "TEST_ORDER", 2))
-        cout << "2 reserved units deducted successfully.\n";
-    else
-        cout << "Stock deduction failed.\n";
-
-    // CLEANUP TEST RESERVATIONS AND RESTORE STOCK
-    inv.release_reservations("TEST_ORDER");
-    inv.update_quantity("P101", "RK01", 10);
-
-    cout << "\n--- FINAL STOCK ---\n";
-    cout << "Total stock: " << inv.get_total_stock("P101") << endl;
-    cout << "Available stock: " << inv.get_available_stock("P101") << endl;
-
-    // SAVE DATA
-    cout << "\n--- SAVING INVENTORY ---\n";
-
-    if (inv.save_inventory(data))
-        cout << "Inventory saved successfully.\n";
-    else
-        cout << "Inventory saving failed.\n";
-
-    cout << "\n========== MODULE 2 TESTING FINISHED ==========\n";
-
-    clear_warehouse_data(data);
-    return 0;
+  return 0;
 }
