@@ -30,8 +30,6 @@ struct customer_order {
   string order_id;
   string customer_id;
   linkedList<order_item> items;
-  // Valid statuses:
-  // "Pending", "Reserved", "Assigned", "Partially Fulfilled", "Completed", "Cancelled"
   string status;
   string assigned_robot_id;
   bool trip_started;
@@ -51,7 +49,6 @@ struct customer_order {
         trip_started(false) {}
 };
 
-// Manual linked-list queue (front + rear pointers) holding Pending orders
 struct pending_queue_node {
   customer_order* order;
   pending_queue_node* next;
@@ -73,7 +70,7 @@ class pending_order_queue {
   void enqueue(customer_order* ord);
   customer_order* dequeue();
   customer_order* peek() const;
-  bool remove_by_id(const string& order_id);  // O(n) linear scan
+  bool remove_by_id(const string& order_id);  
   void display() const;
   void clear();
 };
@@ -86,37 +83,27 @@ class order_manager {
   order_manager();
   ~order_manager();
 
-  // 1. Load customer orders from file (enqueues Pending orders in file order)
   bool load_orders(warehouse_data& data, inventory& inv);
 
-  // 2 & 12. Add a new customer order (prevents duplicate Order IDs)
   bool add_order(const string& order_id, const string& customer_id,
                  const string& status = "Pending", bool enqueue_if_pending = true);
 
-  // 3. Add product(s) to a Pending order; validates product & positive qty; merges duplicates
   bool add_item(const string& order_id, const string& product_id, int quantity,
                 inventory& inv);
   bool add_items(const string& order_id, const string* product_ids,
                  const int* quantities, int item_count, inventory& inv);
 
-  // 4. Search for an order by ID
   customer_order* search_order(const string& order_id) const;
-
-  // 5. Enqueue pending orders into the order queue
   bool enqueue_pending(customer_order* ord);
   bool enqueue_pending_by_id(const string& order_id);
-
-  // 6 & 7. Queue inspection
   void display_pending_queue() const;
   customer_order* peek_pending_order() const;
   int get_pending_queue_size() const;
 
-  // 8 & 9. Cancel order & remove from queue (releases reservations / frees robot if applicable)
   bool cancel_order(const string& order_id, inventory* inv = nullptr,
                     fleet_manager* fm = nullptr);
   bool remove_from_pending_queue(const string& order_id);
 
-  // 10. Update order status after robot assignment and product collection
   bool mark_reserved(const string& order_id);
   bool mark_assigned(const string& order_id, const string& robot_id);
   bool mark_trip_started(const string& order_id);
@@ -124,7 +111,6 @@ class order_manager {
                                  int collected_qty);
   bool update_fulfillment_status(const string& order_id);
 
-  // 11. Display completed and pending orders
   void display_pending_orders() const;
   void display_completed_orders() const;
   void display_all_orders() const;
