@@ -36,12 +36,7 @@ static void clear_temp_groups(linkedList<temp_rack_group*>& groups) {
   groups.clear();
 }
 
-static void add_pick_to_groups(linkedList<temp_rack_group*>& groups,
-                               const string& rack_id,
-                               const string& location_id,
-                               const string& product_id,
-                               int qty,
-                               int unit_weight) {
+static void add_pick_to_groups(linkedList<temp_rack_group*>& groups, const string& rack_id, const string& location_id, const string& product_id, int qty, int unit_weight) {
   list_node<temp_rack_group*>* gcurr = groups.head;
   temp_rack_group* target = nullptr;
   while (gcurr != nullptr) {
@@ -100,11 +95,7 @@ static bool is_better_simulated_rack(int dist, rack_entry* cand, int best_dist, 
 }
 
 // Simulates Module 2 allocate_nearest_rack without mutating inventory
-static bool simulate_product_allocation(avl_node* product,
-                                        int needed_qty,
-                                        const string& source_loc,
-                                        warehouse& w,
-                                        linkedList<temp_rack_group*>& groups) {
+static bool simulate_product_allocation(avl_node* product, int needed_qty, const string& source_loc, warehouse& w, linkedList<temp_rack_group*>& groups) {
   if (product == nullptr || needed_qty <= 0) {
     return false;
   }
@@ -228,10 +219,7 @@ double picking_planner::computeLegBattery(int distance, double rate, int carried
   return distance * rate * (1.0 + 0.5 * ((double)carried_weight / (double)max_capacity));
 }
 
-bool picking_planner::findNearestPackingStation(warehouse& w,
-                                                const string& from_loc,
-                                                string& out_packing_id,
-                                                int& out_dist) {
+bool picking_planner::findNearestPackingStation(warehouse& w, const string& from_loc, string& out_packing_id, int& out_dist) {
   out_packing_id = "";
   out_dist = -1;
 
@@ -259,11 +247,7 @@ bool picking_planner::findNearestPackingStation(warehouse& w,
   return (out_dist != -1);
 }
 
-bool picking_planner::checkOrderStock(customer_order* ord,
-                                      inventory& inv,
-                                      bool allow_partial,
-                                      bool& out_is_partial,
-                                      bool verbose) {
+bool picking_planner::checkOrderStock(customer_order* ord, inventory& inv, bool allow_partial, bool& out_is_partial, bool verbose) {
   out_is_partial = false;
   if (ord == nullptr || ord->items.is_empty()) {
     if (verbose) {
