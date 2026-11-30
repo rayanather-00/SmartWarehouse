@@ -443,3 +443,24 @@ void warehouse::displayRoute(string location1, string location2) {
   cout << ", total distance " << total_distance << endl;
   route.clear();
 }
+
+bool warehouse::isRouteOpen(const linkedList<string>& route) const {
+  if (route.is_empty() || route.head->next == nullptr) {
+    return true;
+  }
+
+  list_node<string>* curr = route.head;
+  while (curr->next != nullptr) {
+    location* u = searchLocation(curr->data);
+    if (u == nullptr) {
+      return false;
+    }
+
+    pathway* edge = findPathway(u, curr->next->data);
+    if (edge == nullptr || edge->status != "OPEN") {
+      return false;
+    }
+    curr = curr->next;
+  }
+  return true;
+}
