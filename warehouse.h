@@ -46,4 +46,7 @@ class warehouse {
   bool checkIfConnectedBFS(string location1, string location2);
   int findShortestRoute(string location1, string location2, linkedList<string>& route_out);
   void displayRoute(string location1, string location2);
+  const linkedList<location*>& getLocations() const {
+    return locations;
+  }
 };
