@@ -138,4 +138,6 @@ class inventory {
   bool save_inventory(warehouse_data& data);
   void count_inventory(avl_node*, int&, int&, int&);
   void fill_inventory(avl_node*, warehouse_data&, int&, int&, int&);
+  bool verify_rack_reservation(const string& product_id, const string& rack_id, const string& order_id, int quantity) const;
+  bool deduct_rack_reservation(const string& product_id, const string& rack_id, const string& order_id, int quantity);
 };

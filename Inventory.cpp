@@ -1123,3 +1123,63 @@ bool inventory::save_inventory(warehouse_data& data) {
 
   return a && b && c;
 }
+
+bool inventory::verify_rack_reservation(const string& product_id,
+                                        const string& rack_id,
+                                        const string& order_id,
+                                        int quantity) const {
+  if (quantity <= 0) {
+    return false;
+  }
+
+  avl_node* product = search_product(product_id);
+  if (product == nullptr) {
+    return false;
+  }
+
+  list_node<rack_entry*>* rcurr = product->racks.head;
+  while (rcurr != nullptr) {
+    rack_entry* rack = rcurr->data;
+    if (rack->rack_id == rack_id) {
+      if (rack->total_quantity < quantity || rack->reserved_quantity < quantity) {
+        return false;
+      }
+
+      list_node<reservation_record*>* rec = rack->reservations.head;
+      while (rec != nullptr) {
+        if (rec->data->order_id == order_id) {
+          return rec->data->quantity >= quantity;
+        }
+        rec = rec->next;
+      }
+      return false;
+    }
+    rcurr = rcurr->next;
+  }
+
+  return false;
+}
+
+bool inventory::deduct_rack_reservation(const string& product_id,
+                                        const string& rack_id,
+                                        const string& order_id,
+                                        int quantity) {
+  if (quantity <= 0) {
+    return false;
+  }
+
+  avl_node* product = search_product(product_id);
+  if (product == nullptr) {
+    return false;
+  }
+
+  list_node<rack_entry*>* rcurr = product->racks.head;
+  while (rcurr != nullptr) {
+    if (rcurr->data->rack_id == rack_id) {
+      return deduct_from_rack(rcurr->data, order_id, quantity);
+    }
+    rcurr = rcurr->next;
+  }
+
+  return false;
+}
