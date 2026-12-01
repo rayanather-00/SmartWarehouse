@@ -10,6 +10,8 @@
 
 using namespace std;
 // these are helpers
+// remove any trailing weird \r \t stuff. i tried wihtout but caused an issu once.
+// might lowkey work now since alr did this in file handling now
 static string trim_str(const string& s) {
   int start = 0;
   int end = (int)s.length() - 1;
@@ -46,6 +48,16 @@ static int getIndex(location** nodes, int n, const string& id) {
     }
   }
   return -1;
+}
+
+// Frees every dynamically allocated location node in the graph.
+warehouse::~warehouse() {
+  list_node<location*>* curr = locations.head;
+  while (curr != nullptr) {
+    delete curr->data;
+    curr = curr->next;
+  }
+  locations.clear();
 }
 
 // the main funcs
@@ -304,10 +316,6 @@ bool warehouse::checkIfConnectedBFS(string location1, string location2) {
     }
   }
 
-  while (!q.is_empty()) {
-    int dummy = 0;
-    q.dequeue(dummy);
-  }
   delete[] nodes;
   delete[] visited;
   return found;

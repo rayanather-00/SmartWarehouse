@@ -51,6 +51,7 @@ void stack<T>::pop(T& removed) {
   delete temp;
 }
 
+
 template <typename T>
 void stack<T>::peek(T& top_record) {
   if (is_empty()) {

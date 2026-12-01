@@ -33,8 +33,6 @@ class warehouse {
   linkedList<location*> locations;
 
  public:
-  // all fucntions are void for now. change as needed ig.
-  //  idk what needed depends on how they are called
   void LoadLocations();
   void displayAll();
   void addLocation(string id, string name, string type);
@@ -50,4 +48,5 @@ class warehouse {
   const linkedList<location*>& getLocations() const {
     return locations;
   }
+  ~warehouse();
 };

@@ -102,9 +102,7 @@ void execution_manager::displayTripExecutionHeader(const picking_plan* plan,
     return;
   }
 
-  cout << "\n=====================================\n";
-  cout << "        EXECUTE PICKING TASK\n";
-  cout << "=====================================\n";
+  cout << "EXECUTE PICKING TASK\n";
   cout << "Order ID: " << plan->order_id << endl;
   cout << "Assigned Robot: " << plan->robot_id << endl;
 
@@ -167,7 +165,7 @@ bool execution_manager::validateTripExecution(const picking_plan* plan,
     return false;
   }
 
-  // 1. Validate that every pathway along all legs of this trip is still OPEN
+  // validate that every pathway along all legs of this trip is still OPEN
   list_node<planned_leg*>* lcurr = trip->legs.head;
   while (lcurr != nullptr) {
     if (!w.isRouteOpen(lcurr->data->route)) {
@@ -179,20 +177,20 @@ bool execution_manager::validateTripExecution(const picking_plan* plan,
     lcurr = lcurr->next;
   }
 
-  // 2. Validate robot capacity
+  // validate robot capacity
   if (trip->total_weight > r->max_capacity) {
     out_reason = "Trip weight exceeds robot carrying capacity.";
     return false;
   }
 
-  // 3. Validate robot battery covers remaining plan consumption + 10% safety reserve
+  // validate robot battery covers remaining plan consumption + 10% safety reserve
   double rem_battery = compute_remaining_battery(plan);
   if (r->battery < rem_battery + 10.0) {
     out_reason = "Insufficient battery for remaining plan plus 10% safety reserve.";
     return false;
   }
 
-  // 4. Validate stock and reservations for every uncollected stop (prevent double deduction)
+  // validate stock and reservations for every uncollected stop (prevent double deduction)
   list_node<planned_stop*>* scurr = trip->stops.head;
   while (scurr != nullptr) {
     planned_stop* st = scurr->data;
@@ -227,7 +225,6 @@ bool execution_manager::executeNextTrip(const string& order_id,
     return false;
   }
 
-  // Validate ALL checks first before applying ANY mutation
   string reason;
   if (!validateTripExecution(plan, trip, w, inv, fleet, om, reason)) {
     cout << "Trip execution aborted: " << reason << endl;
@@ -237,12 +234,12 @@ bool execution_manager::executeNextTrip(const string& order_id,
   customer_order* ord = om.search_order(plan->order_id);
   robot* r = fleet.searchRobot(plan->robot_id);
 
-  // Mark trip started on first trip
+  // mark trip started on first trip
   if (!ord->trip_started) {
     om.mark_trip_started(ord->order_id);
   }
 
-  // Apply stock collection & delivery per stop
+  // apply stock collection & delivery per stop
   list_node<planned_stop*>* scurr = trip->stops.head;
   while (scurr != nullptr) {
     planned_stop* st = scurr->data;
@@ -372,15 +369,15 @@ bool execution_manager::cancelAssignment(const string& order_id,
     return false;
   }
 
-  // Release any reservations not yet collected (collected stops already deducted theirs)
+  // release any reservations not yet collected (collected stops already deducted theirs)
   inv.release_reservations(order_id);
 
-  // Free the assigned robot
+  // free the assigned robot
   if (!plan->robot_id.empty()) {
     fleet.releaseRobot(plan->robot_id);
   }
 
-  // Return order to Pending at the front of the pending queue; keep delivered items
+  // return order to Pending at the front of the pending queue; keep delivered items
   ord->assigned_robot_id = "";
   ord->trip_started = false;
   ord->status = "Pending";

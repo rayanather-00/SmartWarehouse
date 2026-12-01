@@ -147,7 +147,7 @@ void charging_manager::displayRobotsNeedingCharging(const fleet_manager& fleet) 
     cout << "No robots currently need charging (< 20.0%).\n";
   }
 }
-
+// picks nearest reachable station with free slot or nearest full one if none free
 charging_station* charging_manager::findBestStation(robot* r, warehouse& w, int& out_dist) {
   out_dist = -1;
   if (r == nullptr) {
@@ -198,7 +198,7 @@ charging_station* charging_manager::findBestStation(robot* r, warehouse& w, int&
   }
   return nullptr;
 }
-
+// sends available robot to best station or marks unavailable if cant reach any
 bool charging_manager::sendRobotToCharge(const string& robot_id, warehouse& w, fleet_manager& fleet) {
   robot* r = fleet.searchRobot(robot_id);
   if (r == nullptr) {
@@ -248,7 +248,7 @@ bool charging_manager::sendRobotToCharge(const string& robot_id, warehouse& w, f
   cout << "All reachable stations full. Robot " << r->id << " joined waiting queue at " << st->id << ".\n";
   return true;
 }
-
+// sets battery to 100 frees slot and starts next waiting robot
 bool charging_manager::completeCharging(const string& robot_id, fleet_manager& fleet) {
   list_node<charging_station*>* curr = stations.head;
   while (curr != nullptr) {
@@ -284,7 +284,7 @@ bool charging_manager::completeCharging(const string& robot_id, fleet_manager& f
   cout << "Robot " << robot_id << " is not currently charging at any station.\n";
   return false;
 }
-
+// takes waiting robot out of queue and makes it available again
 bool charging_manager::removeFromQueue(const string& robot_id, fleet_manager& fleet) {
   list_node<charging_station*>* curr = stations.head;
   while (curr != nullptr) {
@@ -292,9 +292,9 @@ bool charging_manager::removeFromQueue(const string& robot_id, fleet_manager& fl
     if (st->waiting_queue.remove(robot_id)) {
       robot* r = fleet.searchRobot(robot_id);
       if (r != nullptr) {
-        r->status = "Available";
+        r->status = "available";
       }
-      cout << "Removed " << robot_id << " from waiting queue at " << st->id << ".\n";
+      cout << "removed " << robot_id << " from waiting queue at " << st->id << ".\n";
       return true;
     }
     curr = curr->next;
