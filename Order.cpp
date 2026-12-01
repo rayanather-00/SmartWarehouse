@@ -175,7 +175,7 @@ customer_order* order_manager::search_order(const string& order_id) const {
   }
   return nullptr;
 }
-
+// makes new order after checking id is not empty or duplicate
 bool order_manager::add_order(const string& order_id, const string& customer_id,
                               const string& status, bool enqueue_if_pending) {
   string oid = trim_order_str(order_id);
@@ -203,7 +203,7 @@ bool order_manager::add_order(const string& order_id, const string& customer_id,
   }
   return true;
 }
-
+// adds product to pending order or combines qty if already there
 bool order_manager::add_item(const string& order_id, const string& product_id, int quantity, inventory& inv) {
   customer_order* ord = search_order(order_id);
   if (ord == nullptr) {
@@ -296,7 +296,7 @@ int order_manager::get_pending_queue_size() const {
 bool order_manager::remove_from_pending_queue(const string& order_id) {
   return pending_queue.remove_by_id(order_id);
 }
-
+// cancels order if not started yet and frees its stock and robot
 bool order_manager::cancel_order(const string& order_id, inventory* inv,
                                  fleet_manager* fm) {
   customer_order* ord = search_order(order_id);
@@ -398,7 +398,7 @@ bool order_manager::record_product_collection(const string& order_id,
   }
   return false;
 }
-
+// marks order completed if all items done or partial if some done
 bool order_manager::update_fulfillment_status(const string& order_id) {
   customer_order* ord = search_order(order_id);
   if (ord == nullptr || ord->items.is_empty()) {
@@ -524,9 +524,6 @@ bool order_manager::load_orders(warehouse_data& data, inventory& inv) {
     }
 
     ord->status = saved_status;
-    if (ord->status != "Pending") {
-      pending_queue.remove_by_id(oid);
-    }
   }
 
   return true;

@@ -9,7 +9,7 @@
 using namespace std;
 
 const int MAX_CHARGER_SLOTS = 20;
-
+// holds one charging station with its slots and waiting queue
 class charging_station {
  public:
   string id;
@@ -25,7 +25,7 @@ class charging_station {
     }
   }
 };
-
+// manages all charging stations and sends low battery robots to charge
 class charging_manager {
  public:
   linkedList<charging_station*> stations;

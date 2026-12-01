@@ -151,20 +151,6 @@ avl_node* inventory::search_product(string id) const {
   return nullptr;
 }
 
-// FIND MINIMUM
-
-avl_node* inventory::get_min(avl_node* node) {
-  if (node == nullptr) {
-    return nullptr;
-  }
-
-  while (node->left != nullptr) {
-    node = node->left;
-  }
-
-  return node;
-}
-
 // DETACH MINIMUM NODE
 
 avl_node* inventory::detach_min(avl_node* node,
@@ -275,7 +261,6 @@ avl_node* inventory::delete_node(avl_node* node, string id) {
   return node;
 }
 
-// DELETE PRODUCT
 
 bool inventory::delete_product(string id) {
   avl_node* product = search_product(id);
@@ -302,7 +287,7 @@ bool inventory::delete_product(string id) {
   return true;
 }
 
-// RACK MANAGEMENT
+// below all rack amanging
 
 bool inventory::add_rack(string product_id, string rack_id,
                          string location_id, int quantity,
@@ -380,7 +365,7 @@ bool inventory::remove_rack(string product_id, string rack_id) {
   return false;
 }
 
-// UPDATE QUANTITY
+// quantity update
 
 bool inventory::update_quantity(string product_id, string rack_id,
                                 int new_quantity) {
@@ -411,7 +396,6 @@ bool inventory::update_quantity(string product_id, string rack_id,
   return false;
 }
 
-// STOCK CALCULATIONS
 
 int inventory::get_total_stock(string product_id) {
   avl_node* product = search_product(product_id);
@@ -953,17 +937,6 @@ bool inventory::load_inventory(warehouse_data& data, warehouse& map) {
     if (!add_rack(r.product_id, r.rack_id, r.location_id, r.total_quantity, map)) {
       cout << "Could not load rack " << r.rack_id << ".\n";
       continue;
-    }
-
-    avl_node* product = search_product(r.product_id);
-    list_node<rack_entry*>* current = product->racks.head;
-
-    while (current != nullptr) {
-      if (current->data->rack_id == r.rack_id) {
-        current->data->reserved_quantity = 0;
-        break;
-      }
-      current = current->next;
     }
   }
 

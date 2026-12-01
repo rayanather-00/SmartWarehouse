@@ -58,6 +58,7 @@ void queue<T>::enqueue(T data) {
   count++;
 }
 
+// special push to front. waz needed bcz item return
 template <typename T>
 void queue<T>::push_front(T data) {
   queue_node<T>* new_node = new queue_node<T>;

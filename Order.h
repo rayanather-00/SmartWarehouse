@@ -11,6 +11,7 @@ class inventory;
 class fleet_manager;
 struct warehouse_data;
 
+// stores one product and how many needed vs delivered
 struct order_item {
   string product_id;
   int required_qty;
@@ -21,12 +22,10 @@ struct order_item {
       : product_id(pid), required_qty(req_qty), delivered_qty(del_qty) {}
 
   bool operator==(const order_item& other) const {
-    return product_id == other.product_id &&
-           required_qty == other.required_qty &&
-           delivered_qty == other.delivered_qty;
+    return product_id == other.product_id && required_qty == other.required_qty && delivered_qty == other.delivered_qty;
   }
 };
-
+// stores one full order with its items and current status
 struct customer_order {
   string order_id;
   string customer_id;
@@ -49,7 +48,7 @@ struct customer_order {
         assigned_robot_id(""),
         trip_started(false) {}
 };
-
+// custom queue only for pending orders shares same pointers as main list
 struct pending_queue_node {
   customer_order* order;
   pending_queue_node* next;
@@ -76,7 +75,7 @@ class pending_order_queue {
   void display() const;
   void clear();
 };
-
+// holds all orders in a linked list and pending ones in a queue
 class order_manager {
  public:
   linkedList<customer_order*> orders;

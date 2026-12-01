@@ -2,6 +2,7 @@
 #include <string>
 using namespace std;
 
+// the following classes hold repscitve txt one data temporarily before going forward to respective .cpp
 class location_data {
  public:
   string location_id;
@@ -57,7 +58,7 @@ class order_data {
   string order_id;
   string customer_id;
   string status;
-  string products;  // Stores the final field as written in orders.txt like-> P101:5|P102:3
+  string products;
 };
 
 class reservation_data {
@@ -103,6 +104,7 @@ class warehouse_data {  // home for everything
 
 void clear_warehouse_data(warehouse_data& data);
 
+// Individual file loading functions (return false if file cannot be opened).
 bool load_locations(warehouse_data& data);
 bool load_pathways(warehouse_data& data);
 bool load_products(warehouse_data& data);
@@ -110,6 +112,8 @@ bool load_racks(warehouse_data& data);
 bool load_chargers(warehouse_data& data);
 bool load_robots(warehouse_data& data);
 bool load_orders(warehouse_data& data);
+
+// Individual file saving functions (return false if file cannot be written).
 bool save_locations(const warehouse_data& data);
 bool save_pathways(const warehouse_data& data);
 bool save_products(const warehouse_data& data);

@@ -14,7 +14,7 @@
 #include "warehouse.h"
 
 using namespace std;
-
+// removes extra spaces tabs and newline chars from both ends of input
 static string trim_input(const string& s) {
   int start = 0;
   int end = (int)s.length() - 1;
@@ -94,10 +94,10 @@ static bool readYesNo(const string& prompt) {
   }
 }
 
-// Submenu 1: Warehouse Layout & Pathway Management
+// submenu for module 1 warehouse layout and pathways
 static void menuWarehouse(warehouse& w, undo_manager& undo) {
   while (true) {
-    cout << "\n--- MODULE 1: WAREHOUSE & PATHWAYS ---\n";
+    cout << "\n MODULE 1: WAREHOUSE & PATHWAYS \n";
     cout << "1. Display all locations and pathways\n";
     cout << "2. Add new location\n";
     cout << "3. Add pathway\n";
@@ -186,10 +186,10 @@ static void menuWarehouse(warehouse& w, undo_manager& undo) {
   }
 }
 
-// Submenu 2: Inventory & Storage Rack Management
+// submenu for module 2 product inventory and racks
 static void menuInventory(inventory& inv, warehouse& w, undo_manager& undo) {
   while (true) {
-    cout << "\n--- MODULE 2: INVENTORY & RACKS ---\n";
+    cout << "\n MODULE 2: INVENTORY & RACKS \n";
     cout << "1. Display all products and racks\n";
     cout << "2. Insert new product\n";
     cout << "3. Delete product\n";
@@ -301,10 +301,10 @@ static void menuInventory(inventory& inv, warehouse& w, undo_manager& undo) {
   }
 }
 
-// Submenu 3: Customer Order Management
+// submenu for module 3 customer orders and pending queue
 static void menuOrders(order_manager& om, inventory& inv, fleet_manager& fleet) {
   while (true) {
-    cout << "\n--- MODULE 3: CUSTOMER ORDERS ---\n";
+    cout << "\n MODULE 3: CUSTOMER ORDERS \n";
     cout << "1. Add new customer order\n";
     cout << "2. Add product to a Pending order\n";
     cout << "3. Search order by ID\n";
@@ -389,10 +389,10 @@ static void menuOrders(order_manager& om, inventory& inv, fleet_manager& fleet) 
   }
 }
 
-// Submenu 4: Robot Fleet Management
+// submenu for module 4 robot fleet management
 static void menuFleet(fleet_manager& fleet, warehouse& w, undo_manager& undo) {
   while (true) {
-    cout << "\n--- MODULE 4: ROBOT FLEET ---\n";
+    cout << "\n MODULE 4: ROBOT FLEET \n";
     cout << "1. Display all robots\n";
     cout << "2. Display available robots\n";
     cout << "3. Register new robot\n";
@@ -469,7 +469,7 @@ static void menuFleet(fleet_manager& fleet, warehouse& w, undo_manager& undo) {
 static void menuPickingAndExecution(order_manager& om, warehouse& w, inventory& inv,
                                     fleet_manager& fleet, execution_manager& exec) {
   while (true) {
-    cout << "\n--- MODULES 5 & 6: PICKING PLANS & EXECUTION ---\n";
+    cout << "\n MODULES 5 & 6: PICKING PLANS & EXECUTION \n";
     cout << "1. Auto-select oldest eligible pending order & generate plan\n";
     cout << "2. Generate plan for a specific Pending order (supports partial shortage)\n";
     cout << "3. Execute / manage an active assigned picking plan\n";
@@ -559,10 +559,10 @@ static void menuPickingAndExecution(order_manager& om, warehouse& w, inventory& 
   }
 }
 
-// Submenu 7: Battery & Charging Management
+// submenu for module 7 battery levels and charging stations
 static void menuCharging(charging_manager& chargers, warehouse& w, fleet_manager& fleet) {
   while (true) {
-    cout << "\n--- MODULE 7: BATTERY & CHARGING ---\n";
+    cout << "\n MODULE 7: BATTERY & CHARGING \n";
     cout << "1. Display all charging stations\n";
     cout << "2. Identify robots needing charging (< 20%)\n";
     cout << "3. Send robot to charge\n";
@@ -603,10 +603,10 @@ static void menuCharging(charging_manager& chargers, warehouse& w, fleet_manager
   }
 }
 
-// Submenu 8: Undo Management
+// submenu for module 8 undo stack and operation history
 static void menuUndo(undo_manager& undo, warehouse& w, inventory& inv, fleet_manager& fleet) {
   while (true) {
-    cout << "\n--- MODULE 8: OPERATION HISTORY & UNDO ---\n";
+    cout << "\nMODULE 8 OPERATION HISTORY & UNDO\n";
     cout << "1. Display most recent reversible operation\n";
     cout << "2. Undo most recent operation\n";
     cout << "3. Discard top undo entry\n";

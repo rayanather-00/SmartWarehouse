@@ -2,6 +2,7 @@
 #include <iostream>
 using namespace std;
 
+// singly linked list
 template <typename T>
 struct list_node {
   T data;
@@ -41,6 +42,7 @@ int linkedList<T>::get_size() const {
   return count;
 }
 
+// insert at head
 template <typename T>
 void linkedList<T>::insert_front(T data) {
   list_node<T>* new_node = new list_node<T>;
@@ -53,6 +55,7 @@ void linkedList<T>::insert_front(T data) {
   count++;
 }
 
+// insert at end
 template <typename T>
 void linkedList<T>::insert_back(T data) {
   list_node<T>* new_node = new list_node<T>;
@@ -69,6 +72,7 @@ void linkedList<T>::insert_back(T data) {
   count++;
 }
 
+// removes next node(target) form a given node
 template <typename T>
 void linkedList<T>::remove_node(list_node<T>* prev, list_node<T>* target) {
   if (target == nullptr) {

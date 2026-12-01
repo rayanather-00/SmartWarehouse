@@ -1,4 +1,4 @@
-#include "Robot.h"
+#include "robot.h"
 
 #include <iomanip>
 #include <iostream>
@@ -44,6 +44,14 @@ static robot* create_robot_by_type(const string& type) {
   return nullptr;
 }
 
+fleet_manager::~fleet_manager() {
+  list_node<robot*>* curr = robots.head;
+  while (curr != nullptr) {
+    delete curr->data;
+    curr = curr->next;
+  }
+  robots.clear();
+}
 
 void fleet_manager::loadRobots(const warehouse& w) {
   warehouse_data data;
@@ -208,7 +216,7 @@ bool fleet_manager::assignRobot(const string& id, const string& task_id) {
   r->assigned_task = task_id;
   return true;
 }
-
+// frees robot back to available after finishing and warns if battery low
 bool fleet_manager::releaseRobot(const string& id) {
   robot* r = searchRobot(id);
   if (r == nullptr) {
@@ -223,7 +231,7 @@ bool fleet_manager::releaseRobot(const string& id) {
   }
   return true;
 }
-
+// puts idle robot in maintenance or brings it back to available
 bool fleet_manager::setMaintenance(const string& id, bool make_unavailable) {
   robot* r = searchRobot(id);
   if (r == nullptr) {

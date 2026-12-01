@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 
-#include "LinkedList.h"
+#include "linkedList.h"
 #include "warehouse.h"
 
 using namespace std;
@@ -28,7 +28,7 @@ class robot {
   virtual bool is_valid_capacity() const = 0;
   virtual bool is_eligible_for_order(int total_order_weight, int max_item_weight) const = 0;
 };
-
+// light robot max 15 kg and cant carry items over 5 kg
 class picker : public robot {
  public:
   double get_battery_rate() const {
@@ -43,7 +43,7 @@ class picker : public robot {
     return max_item_weight <= 5;
   }
 };
-
+// medium robot 15 to 30 kg no item weight limit
 class carrier : public robot {
  public:
   double get_battery_rate() const {
@@ -58,7 +58,7 @@ class carrier : public robot {
     return true;
   }
 };
-
+// heavy robot max 60 kg only for heavy orders or heavy items
 class heavy_duty : public robot {
  public:
   double get_battery_rate() const {
@@ -73,7 +73,7 @@ class heavy_duty : public robot {
     return total_order_weight > 15 || max_item_weight > 10;
   }
 };
-
+// stores and manages all robots in a linked list
 class fleet_manager {
  public:
   linkedList<robot*> robots;
@@ -87,4 +87,5 @@ class fleet_manager {
   bool assignRobot(const string& id, const string& task_id);
   bool releaseRobot(const string& id);
   bool setMaintenance(const string& id, bool make_unavailable);
+  ~fleet_manager();
 };

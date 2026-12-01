@@ -71,27 +71,21 @@ class inventory {
   avl_node* rotate_left(avl_node* node);
   avl_node* rotate_right(avl_node* node);
 
-  avl_node* insert_node(avl_node* node, string id,
-                        string name, int weight, int reorder);
+  avl_node* insert_node(avl_node* node, string id, string name, int weight, int reorder);
 
   avl_node* delete_node(avl_node* node, string id);
   avl_node* detach_min(avl_node* node, avl_node*& min_node);
-  avl_node* get_min(avl_node* node);
 
   void clear_tree(avl_node* node);
   void clear_racks(avl_node* node);
 
-  bool reserve_on_rack(rack_entry* rack,
-                       string order_id, int quantity);
+  bool reserve_on_rack(rack_entry* rack, string order_id, int quantity);
 
-  bool release_product_reservations(avl_node* product,
-                                    string order_id);
+  bool release_product_reservations(avl_node* product, string order_id);
 
-  bool release_product_order(avl_node* product,
-                             string order_id);
+  bool release_product_order(avl_node* product, string order_id);
 
-  bool deduct_from_rack(rack_entry* rack,
-                        string order_id, int quantity);
+  bool deduct_from_rack(rack_entry* rack, string order_id, int quantity);
 
   void display_inorder(avl_node* node);
   void display_reorder_inorder(avl_node* node);
@@ -100,37 +94,28 @@ class inventory {
   inventory();
   ~inventory();
 
-  void insert_product(string id, string name,
-                      int weight, int reorder);
+  void insert_product(string id, string name, int weight, int reorder);
 
   avl_node* search_product(string id) const;
 
   bool delete_product(string id);
 
-  bool add_rack(string product_id, string rack_id,
-                string location_id, int quantity,
-                warehouse& map);
+  bool add_rack(string product_id, string rack_id, string location_id, int quantity, warehouse& map);
 
   bool remove_rack(string product_id, string rack_id);
 
-  bool update_quantity(string product_id, string rack_id,
-                       int new_quantity);
+  bool update_quantity(string product_id, string rack_id, int new_quantity);
 
   int get_total_stock(string product_id);
   int get_available_stock(string product_id);
 
-  bool reserve_stock(string product_id, string order_id,
-                     int quantity, string source_location,
-                     warehouse& map);
+  bool reserve_stock(string product_id, string order_id, int quantity, string source_location, warehouse& map);
 
   bool release_reservations(string order_id);
 
-  bool deduct_reserved_stock(string product_id,
-                             string order_id, int quantity);
+  bool deduct_reserved_stock(string product_id, string order_id, int quantity);
 
-  bool allocate_nearest_rack(string product_id, string order_id,
-                             int quantity, string source_location,
-                             warehouse& map);
+  bool allocate_nearest_rack(string product_id, string order_id, int quantity, string source_location, warehouse& map);
 
   void display_products();
   void display_reorder_alerts();
